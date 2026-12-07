@@ -11,8 +11,8 @@
 # It needs no password and changes nothing else on your Mac.
 set -euo pipefail
 
-VERSION="0.2.8"
-SHA256="6cf568780aed287590357fa13d951948ad5d39306c0936e3223b06f0bf72c2ad"
+VERSION="0.2.9"
+SHA256="72716184f9190af0c83434d0db55de0009f5fd422329656a944e76ac6a7d168b"
 URL="https://github.com/KadenDevAi/gellius-releases/releases/download/v${VERSION}/Gellius-${VERSION}.zip"
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
