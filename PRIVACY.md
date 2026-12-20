@@ -1,5 +1,7 @@
 # Privacy
 
+These notes describe Gellius 0.2.11, the current version.
+
 Gellius keeps what you capture on your computer. It has no account, no cloud service and no
 telemetry: no analytics, crash reports or usage statistics are sent anywhere.
 
@@ -20,23 +22,30 @@ here, it's a bug; please report it.
 | What | When | Where | What is sent |
 |---|---|---|---|
 | Search files download | First launch, and again only if the files are missing or damaged | `huggingface.co` (files `embeddinggemma-2-Q8_0.gguf`, 310 MB, and `mmproj-embeddinggemma-2-Q8_0.gguf`, 555 MB, from a fixed commit of `ggml-org/embeddinggemma-2-GGUF`), which hands the download to its own file servers under `hf.co` (seen in December 2026: `us.aws.cdn.hf.co`, on Amazon Web Services) | An ordinary file request with the user agent `Gellius/<version>`. Nothing from your library. |
-| Update check | A minute after launch, then every 12 hours while Gellius is open, if **Look for updates automatically** is on (Settings → About); and when you press **Check Now** | `github.com` (the public `KadenDevAi/gellius-releases` repository's `latest.json`, a small file naming the newest version; versions before 0.2.6 ask for it under the repository's old name, and GitHub forwards the request) | An ordinary file request with the user agent `tauri-plugin-updater/<its version>`. Not your Gellius version, no ID, nothing from your library. |
-| Update download | Only when you press **Restart to Update** | `github.com` (that release's `Gellius.app.tar.gz`) | An ordinary file request, as above. |
-| Licence check (Gellius Pro) | Only while a licence key is saved (Settings → Gellius Pro): when you paste it, about once a week after that, when you press **Check Again**, and when you press **Remove Key** (to free the key for another computer). Never without a key. | `api.polar.sh` (Polar, the store that sells Gellius Pro) | The key, Gellius's public store ID, and a random ID made for this computer when the key was pasted (or the ID Polar gave that registration). Nothing about you or your library. |
+| Update check | A minute after launch, then every 12 hours while Gellius is open, if **Look for updates automatically** is on (Settings → About); and when you press **Check Now** | `github.com` (the public `KadenDevAi/gellius-releases` repository's `latest.json`, a small file naming the newest version; versions before 0.2.6 ask for it under the repository's old name, and GitHub forwards the request), which hands the file to GitHub's own file servers (seen in December 2026: `release-assets.githubusercontent.com`) | An ordinary file request with the user agent `tauri-plugin-updater/<its version>`. Not your Gellius version, no ID, nothing from your library. |
+| Update download | Only when you press **Restart to Update** | `github.com` (that release's `Gellius.app.tar.gz` on a Mac, or its `Gellius_<version>_x64-setup.exe` on Windows), handed on to GitHub's file servers as above | An ordinary file request, as above. |
+| Licence check (Gellius Pro) | Only while a licence key is saved (Settings → Gellius Pro): when you paste it, about once a week after that, when you press **Check Again**, and when you press **Remove Key** (to free the key for another computer). Never without a key. | `api.polar.sh` (Polar, the store that sells Gellius Pro) | The key, Gellius's public store ID, and a random ID made for this computer when the key was pasted (or the ID Polar gave that registration), with the user agent `Gellius/<version>`. Nothing about you or your library. |
+| Answer checker download (Macs with Apple silicon) | First launch, along with the search files; the first launch after updating to a version that has it; and again only if the file is missing or damaged | `huggingface.co` (file `bge-reranker-v2-m3-Q4_K_M.gguf`, 438 MB, from a fixed commit of `gpustack/bge-reranker-v2-m3-GGUF`), handed on to the same file servers as the search files | An ordinary file request with the user agent `Gellius/<version>`. Nothing from your library. |
 
-Those are the only connections the app makes on its own. Each search file is checked against a
+Those are the only connections the app makes on its own. Each downloaded file is checked against a
 SHA-256 checksum before it is used. To turn the download off, start Gellius with
 `CORTIVE_NO_MODEL_DOWNLOAD=1` and place the files in
 `~/Library/Application Support/Gellius/models` yourself. Without them, search by exact words
-still works; search by meaning and by image do not.
+still works; search by meaning and by image do not. Without the answer checker (on a
+computer that doesn't get it, or before its download finishes), search works the same and
+answers are picked by their scores alone, with no model reading the question with each
+answer. Either way, the question and your saves stay on your computer.
 
 Hugging Face sees your IP address and the time of the download, like any website. Its
-privacy policy applies to that request. The same goes for GitHub and the update check;
+privacy policy applies to that request. The same goes for Polar and the licence check, and
+for GitHub and the update check;
 turn **Look for updates automatically** off and Gellius only checks when you press
 **Check Now**. An update is installed only if it's signed with Gellius's key; one that isn't is refused and nothing changes.
 
 Things that open in your browser only when you click them, and are then ordinary browsing:
 - **Open source** on a capture, which reopens the page it came from.
+- **Get the Extension** (in setup, Settings and the Library), which opens the Gellius
+  extension's page on the Chrome Web Store (`chromewebstore.google.com`).
 - The help link in the extension's settings.
 - **Report a Problem** (Settings → Help, or the menu bar icon), which opens a draft email
   to support@gellius.app in your mail app with Gellius's version, macOS version and whether
@@ -69,7 +78,7 @@ rely on switches alone. It shuts WebView2 off from the internet:
 
 Nothing else changes. Gellius's pages are built into the app and never come from the network,
 so its windows work the same. The connections in the table above are made by
-`cortive-desktop.exe`, not WebView2, and still work. The WebView2 that other apps use is a
+`Gellius.exe`, not WebView2, and still work. The WebView2 that other apps use is a
 different file, and its rules and updates are untouched. Measured on Windows 10 with the block
 in place, over two and a half minutes from launch: WebView2 made no connections at all, and
 the window, search and the browser extension worked as before.
@@ -205,10 +214,16 @@ after you turn on Settings → AI Apps → Let AI apps read my library** (it is 
 - **What AI Apps Read** in Settings lists, for 90 days, each time an AI app searched or read,
   the app's name and which saves it was shown. That list is kept in the library
   (`agent_reads`), and **Clear** empties it. What was searched for isn't kept.
-- **Connect** (Claude, Cursor) adds one entry, named `gellius`, to that app's own list of MCP
-  servers (`~/Library/Application Support/Claude/claude_desktop_config.json` or
-  `~/.cursor/mcp.json`; `%APPDATA%\Claude\…` on Windows) and changes nothing else there.
-  **Disconnect** removes it.
+- **Connect** adds one entry, named `gellius`, to that app's own list of MCP servers and
+  changes nothing else in it: Claude (`~/Library/Application Support/Claude/claude_desktop_config.json`;
+  `%APPDATA%\Claude\…` on Windows), Cursor (`~/.cursor/mcp.json`), Codex and the ChatGPT app
+  (`~/.codex/config.toml`), Gemini CLI (`~/.gemini/settings.json`) and GitHub Copilot
+  (`~/.copilot/mcp-config.json`). Before changing a file it keeps the file as it was beside
+  it, as `<name>.gellius-backup`. It only ever writes inside your home folder. **Disconnect**
+  removes the entry.
+- **The Claude extension** (`Gellius.mcpb`, attached to each release) is the same thing packed
+  for Claude's Extensions settings: it starts the installed Gellius with `--mcp`, as above,
+  and makes no connection of its own.
 - What an AI app does with what it reads is up to that app. Most send it to their AI model's
   servers on the internet, under that app's own privacy terms. Your settings are kept in
   `agent_access.json` in the folder with the pairing secret.
@@ -218,13 +233,15 @@ after you turn on Settings → AI Apps → Let AI apps read my library** (it is 
 On your Mac, in your user account:
 
 - **Library:** `~/Library/Application Support/Gellius Library/gellius.db` (SQLite). It holds the
-  text of your captures, screenshots, notes, links, collections and the search vectors.
+  text of your captures, screenshots, notes, links, collections and the search vectors,
+  including the vectors of passages read to answer questions (kept so they aren't read twice).
 - **Upgrade backups:** before Gellius changes the library's format it saves a copy next to
   it (`gellius.db.bak…`); the three newest are kept, and none longer than 30 days, so a
   capture you delete doesn't outlive Recently Deleted in a backup.
 - **Deleting:** a capture deleted for good (Delete Now, Empty, or after its 30 days in
   Recently Deleted) is overwritten in the library file, not just marked free, and its words
-  are removed from the keyword index at once. Your disk itself may still hold old copies of
+  are removed from the keyword index at once. Its passage vectors are overwritten as soon as it
+  moves to Recently Deleted. Your disk itself may still hold old copies of
   any file (SSDs move data around); FileVault or BitLocker protects those.
 - **Usage counts:** per day, how many searches you made, how many saved items you opened
   and how often you opened a source, in the library. Never what you searched for, saved or
