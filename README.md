@@ -53,7 +53,7 @@ Gellius has a local MCP server, so AI apps on your Mac can search and read what 
 {"mcpServers": {"gellius": {"command": "/Applications/Gellius.app/Contents/MacOS/cortive-desktop", "args": ["--mcp"]}}}
 ```
 
-The tools are `gellius_search` (find saves by meaning or by words), `gellius_get` (read one save) and `gellius_collections` (what's in your library). Collections, sites and kinds you hide stay out of every answer, passwords and keys are masked, and **Settings ▸ AI Apps** shows every save an AI app read. Gellius finds what you saved; it doesn't write anything for you. On Windows, the MCP server is not yet tested.
+The tools are `gellius_search` (find saves by meaning or by words), `gellius_get` (read one save) and `gellius_collections` (what's in your library). Collections, sites and kinds you hide stay out of every answer, passwords and keys are masked, and **Settings ▸ AI Apps** shows the saves AI apps read most recently. What an AI app reads goes to that app, under its own privacy terms. Gellius finds what you saved; it doesn't write anything for you. On Windows, the MCP server is not yet tested.
 
 ### Hermes Agent
 
@@ -66,7 +66,7 @@ hermes config set memory.provider gellius
 
 ## Privacy
 
-[PRIVACY.md](PRIVACY.md) lists every connection Gellius makes. In short: the one-time search-files download, an optional update check against this repository, and nothing else. On Windows, Windows' own Microsoft sign-in service also contacts Microsoft once when Gellius starts, which Gellius can't stop; PRIVACY.md explains it. Your library never leaves your computer.
+[PRIVACY.md](PRIVACY.md) lists every connection Gellius makes. In short: the one-time search-files download (on a Mac with Apple silicon, also the 438 MB answer checker that helps pick answers), an optional update check against this repository, a licence check with Polar only if you've entered a Gellius Pro key, and nothing else. On Windows, Windows' own Microsoft sign-in service also contacts Microsoft once when Gellius starts, which Gellius can't stop; PRIVACY.md explains it. Your library never leaves your computer.
 
 ## Feedback
 
