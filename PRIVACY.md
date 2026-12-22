@@ -1,16 +1,16 @@
 # Privacy
 
-These notes describe Gellius 0.2.11, the current version.
+These notes describe Gellius 0.2.12, the current version.
 
 Gellius keeps what you capture on your computer. It has no account, no cloud service and no
 telemetry: no analytics, crash reports or usage statistics are sent anywhere.
 
-**On Windows, one connection is outside Gellius's control.** When Gellius starts, Windows'
-own Microsoft sign-in service contacts Microsoft's sign-in server (`login.live.com`) once.
-Gellius gives it nothing from your library, but the connection is made by Windows and
-encrypted, so Gellius can neither read it nor stop it. The Microsoft component that draws
-Gellius's windows would also contact Microsoft on its own, so Gellius's installer blocks it
-from the internet. Both are explained in
+**On Windows, connections by Windows itself are outside Gellius's control.** Gellius's
+windows are drawn by WebView2, a part of Windows, which sends Microsoft diagnostic
+information about the PC, and when Gellius starts, Windows' own Microsoft sign-in service
+contacts Microsoft's sign-in server (`login.live.com`). Gellius gives them nothing from your
+library, but the connections are made by Windows and encrypted, so Gellius can neither read
+them nor stop them. Both are explained in
 [On Windows](#on-windows-the-part-of-windows-that-draws-gelliuss-windows).
 
 This page lists every network connection Gellius makes, so you can check it yourself (for
@@ -60,73 +60,57 @@ Pro ends nothing you saved is deleted.
 
 ### On Windows: the part of Windows that draws Gellius's windows
 
-On Windows, Gellius's windows are drawn by Microsoft Edge WebView2. Left alone, WebView2
-contacts Microsoft on its own, and an app can't switch all of that off: Microsoft's
-documentation says apps have no control over WebView2's diagnostic data. So Gellius doesn't
-rely on switches alone. It shuts WebView2 off from the internet:
+On Windows, Gellius's windows are drawn by Microsoft Edge WebView2, the copy Windows shares
+between apps. Microsoft keeps it up to date, security fixes included; if a PC doesn't have it,
+the installer downloads it from Microsoft.
 
-- **Gellius brings its own copy of WebView2**, in the `webview2-fixed` folder inside Gellius's
-  own folder, instead of using the copy Windows shares between apps.
-- **The installer has Windows Firewall block that copy.** For each program in that folder it
-  adds an outgoing block rule named `Gellius WebView2 offline - …`. Adding a firewall rule
-  needs administrator rights, so this is the one step where Windows asks for permission; the
-  installer says so first. Updates find the rules in place and don't ask again. Uninstalling
-  removes them (and asks once more).
-- Gellius also turns off what it can inside WebView2: **SmartScreen**, which would send the
+- **WebView2 contacts Microsoft on its own.** It sends the diagnostic data Microsoft requires
+  (device, connectivity and configuration information) whatever Windows' settings say, and
+  more if Windows' **Diagnostic data** setting allows it. Microsoft's documentation says apps
+  have no control over it. Measured on Windows 10 with **Diagnostic data** at **Required**,
+  over two and a half minutes from launch: WebView2 connected to a Microsoft 365 server
+  (`substrate.office.com`) within 15 seconds every time, and in one run also to an address in
+  the range `edge.microsoft.com` uses. The connections are encrypted, so what they carry
+  can't be checked from outside Microsoft. If a WebView2 process crashes, it can send
+  Microsoft a crash report, which may hold what was in that window at the time.
+- **Gellius gives WebView2 nothing from your library to send.** Gellius's pages are built into
+  the app and never come from the network, and the connections in the table above are made by
+  `Gellius.exe`, not WebView2.
+- Gellius turns off what it can inside WebView2: **SmartScreen**, which would send the
   addresses of pages shown to Microsoft, and **background networking and component
   downloads**.
-
-Nothing else changes. Gellius's pages are built into the app and never come from the network,
-so its windows work the same. The connections in the table above are made by
-`Gellius.exe`, not WebView2, and still work. The WebView2 that other apps use is a
-different file, and its rules and updates are untouched. Measured on Windows 10 with the block
-in place, over two and a half minutes from launch: WebView2 made no connections at all, and
-the window, search and the browser extension worked as before.
-
-What the block doesn't cover:
-
-- **If you choose No at the permission prompt**, Gellius installs and works, but its WebView2
-  is not blocked. The installer tells you, and running it again asks again. Measured on
-  Windows 10 without the block, with Windows' **Diagnostic data** setting at **Required**,
-  over two and a half minutes from launch: WebView2 connected to a Microsoft 365 server
-  within 15 seconds every time, and in one run also to an address in the range
-  `edge.microsoft.com` uses. Gellius gives WebView2 nothing from your library to send, but
-  the connections are encrypted, so their contents can't be checked.
-- **If the installer is started from inside a Microsoft Store app** instead of File Explorer
-  or your browser's downloads, Windows can keep the installed files in that app's private
-  storage, where its permission prompt can't find them. The block isn't added and the
-  installer says so; uninstall, then run the installer from File Explorer.
-- **If Windows Firewall is turned off**, or another security product has taken over from it,
-  the rules exist but nothing enforces them.
-- **Windows' own sign-in service.** WebView2 can't reach the internet, but it can still ask
-  other parts of Windows for things, and one of them goes online itself. Measured on Windows
-  10 by watching every connection on the PC: about 7 seconds after Gellius starts, the
-  Windows service "Microsoft Account Sign-in Assistant" (`wlidsvc`) connected to Microsoft's
-  sign-in server, `login.live.com`, in 31 of 32 launches. It did not when Gellius wasn't
-  started, nor when Gellius was started without WebView2. WebView2 starts that service
-  itself each time, and none of eleven sets of WebView2 switches stopped it, including the
-  names its own files use for this request. The request is the service's own (WebView2 most likely asks it for a
-  token that identifies the device for diagnostic data, which then can't be sent). Gellius
-  hands WebView2 nothing from your library, but the connection is encrypted and made by
-  Windows, so Gellius can neither read it nor block it without breaking Microsoft sign-in
-  for the whole PC. In 3 of those launches Windows' diagnostics service (`DiagTrack`) also
-  connected to Microsoft within half a minute; it does that on its own schedule too, so
-  whether Gellius's start caused it is not known. Windows' **Diagnostic data viewer**
-  (Settings → Privacy → Diagnostics & feedback) shows what that service sends.
+- **Windows' own sign-in service.** WebView2 also asks other parts of Windows for things, and
+  one of them goes online itself. Measured on Windows 10 by watching every connection on the
+  PC: about 7 seconds after Gellius starts, the Windows service "Microsoft Account Sign-in
+  Assistant" (`wlidsvc`) connected to Microsoft's sign-in server, `login.live.com`, in 31 of
+  32 launches. It did not when Gellius wasn't started, nor when Gellius was started without
+  WebView2. WebView2 starts that service itself each time, and none of eleven sets of
+  WebView2 switches stopped it. The connection is encrypted and made by Windows, so Gellius
+  can neither read it nor block it without breaking Microsoft sign-in for the whole PC. In 3
+  of those launches Windows' diagnostics service (`DiagTrack`) also connected to Microsoft
+  within half a minute; it does that on its own schedule too, so whether Gellius's start
+  caused it is not known. Windows' **Diagnostic data viewer** (Settings → Privacy →
+  Diagnostics & feedback) shows what that service sends.
 - **Looking up a name.** WebView2 asks your local network for a machine named `wpad` (how
-  Windows looks for a proxy), and before connecting it may ask your network's DNS service for
-  the address of a Microsoft server. The firewall stops the connections that would follow,
-  but not the lookups, which carry a name and nothing else.
+  Windows looks for a proxy).
 
-A crash report from WebView2 would be sent by those same blocked programs, so it can't leave
-either: with one WebView2 process ended abruptly, nothing in Gellius connected anywhere in the
-70 seconds that followed. WebView2's own network log of a launch lists only Gellius's built-in
-pages and no outside address. Because this copy is Gellius's, Microsoft doesn't update it; each Gellius release
-ships the newest one.
+Earlier versions, up to 0.2.11, brought their own copy of WebView2 and had Windows Firewall block
+it from the internet. That was dropped in 0.2.12 because it couldn't stop the sign-in service
+above, needed an administrator prompt, and left that copy without Microsoft's security updates
+between Gellius releases. Installing 0.2.12 or later over those versions deletes that copy and
+removes their firewall rules (`Gellius WebView2 offline - …`), with one Windows permission
+prompt; uninstalling removes any rules still left. Gellius never adds a firewall rule.
 
-To check it yourself: the rules are listed in **Windows Defender Firewall with Advanced
-Security → Outbound Rules**, and Resource Monitor (Network tab) or Microsoft's TCPView shows
-the connections of the `msedgewebview2.exe` processes Gellius starts. There should be none.
+
+### On Windows, from the Microsoft Store
+
+The Microsoft Store version is the same Gellius, and everything
+above applies to it, WebView2 included. Two connections differ:
+
+- **Updates come from the Store**, so Gellius doesn't contact GitHub to check for them or
+  download them.
+- **Installing, updating and uninstalling** are done by Windows and the Microsoft Store, which
+  Microsoft's own privacy statement covers.
 
 ## Connections inside your computer
 
@@ -286,10 +270,28 @@ On Windows, in your user account:
   take them over, as on any PC.)
 - **The window component's own storage** (WebView2): `%LOCALAPPDATA%\app.gellius.desktop\`
   (`com.cortive.desktop` before 0.2.6, moved on the first start of 0.2.6).
-- **Gellius itself**, with its own copy of WebView2: `%LOCALAPPDATA%\Gellius\`, plus the
-  Windows Firewall rules named `Gellius WebView2 offline - …` (see
-  [On Windows](#on-windows-the-part-of-windows-that-draws-gelliuss-windows)).
+- **Gellius itself:** `%LOCALAPPDATA%\Gellius\`.
 - **Open at login**, if on, is listed in Settings → Apps → Startup.
+
+From the Microsoft Store, the same files, in different places. Windows keeps what a Store app
+creates under AppData in the app's own folder and deletes it when the app is uninstalled, so:
+
+- **Library and upgrade backups:** `%USERPROFILE%\Gellius Library\` (your user folder,
+  `C:\Users\<name>`). It's outside AppData so that uninstalling Gellius keeps it, as the
+  installer's uninstaller does. It isn't in Documents, which OneDrive often syncs.
+- **If Gellius from gellius.app was installed first,** the Store version's first start copies
+  that library (`%APPDATA%\Gellius Library\gellius.db` and the list of watched folders) into
+  the folder above. The original stays as it was, for that copy of Gellius.
+- **Search files, pairing secret, paired extensions, shortcuts, the Gellius Pro file and logs:**
+  `%LOCALAPPDATA%\Gellius Data\` as Gellius sees it, which Windows keeps in
+  `%LOCALAPPDATA%\Packages\DesmaraisAutomations.Gellius_e72zezbsnvz84\LocalCache\Local\Gellius Data\`
+  and deletes at uninstall. Files the installer's copy had already put in the real
+  `%LOCALAPPDATA%\Gellius Data\` (such as the search files) are used from there, and stay.
+- **The window component's own storage:** likewise in the package's folder, deleted at
+  uninstall.
+- **Open at login**, on unless you untick it during setup, is the app's startup task, listed in
+  Settings → Apps → Startup.
+- **Gellius itself:** in `C:\Program Files\WindowsApps\`, where Windows puts Store apps.
 
 Gellius does not encrypt the library itself. It is protected the way other files in your
 account are: by your macOS login and, if you turn it on, FileVault; on Windows, by your
@@ -352,9 +354,11 @@ previews) and `~/Library/Group Containers/D7VR77BQHY.app.gellius` (the Safari pa
 the app, and remove the browser extension. Gellius for Safari goes with the app.
 
 On Windows: after **Delete All Data** and the extension steps, uninstall Gellius in
-**Settings → Apps → Installed apps**. Windows asks for permission once more, to remove the
-firewall rules. Or skip Delete All Data and tick **Delete the application data** in the
+**Settings → Apps → Installed apps**. Or skip Delete All Data and tick **Delete the application data** in the
 uninstaller: it removes the library, the search files and the window component's storage too.
 Unticked, the uninstaller leaves them, so a reinstall finds your library. By hand: quit Gellius, delete `%APPDATA%\Gellius Library`,
 `%LOCALAPPDATA%\Gellius Data` and `%LOCALAPPDATA%\app.gellius.desktop`, uninstall Gellius, and
 remove the browser extension.
+
+From the Microsoft Store: uninstalling removes everything but the library. To remove the library
+too, use **Delete All Data** first, or delete `%USERPROFILE%\Gellius Library` after uninstalling.

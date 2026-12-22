@@ -17,7 +17,7 @@ Needs an Apple silicon Mac (M1 or later) with macOS 14 Sonoma or later.
 3. **Follow the short setup.** It downloads the search files and asks for Screen Recording, which Gellius uses only when you take a screenshot capture.
 4. **Add the Chrome extension** from the [Chrome Web Store](https://chromewebstore.google.com/detail/aebpbfkdpggpnigojbnhkcnemngjifia). It saves pages, passages and links with a right-click or a keyboard shortcut, and lets you search Gellius from any tab. If another browser is already connected to Gellius, approve the new one in Gellius's **Settings**.
 
-The search files are about 865 MB and come from Hugging Face, once.
+The search files are about 1.3 GB and come from Hugging Face, once.
 
 <details>
 <summary><b>Prefer Terminal?</b> Install with one line instead of steps 1–2.</summary>
@@ -36,8 +36,8 @@ Needs 64-bit Windows 10 or 11.
 
 1. **Download** `Gellius_<version>_x64-setup.exe` from the [latest release](https://github.com/KadenDevAi/gellius-releases/releases/latest) and open it.
 2. **Windows SmartScreen warns you** ("Windows protected your PC"), because the beta installer isn't code-signed yet. Click **More info**, then **Run anyway**.
-3. **Agree to the terms.** The installer shows Gellius's terms of use, which include Microsoft's licence for the WebView2 component Gellius brings with it.
-4. **Choose Yes when Windows asks for permission.** Gellius uses it for one thing: a Windows Firewall rule that keeps its own copy of WebView2 (the part that draws its windows) off the internet. See [PRIVACY.md](PRIVACY.md#on-windows-the-part-of-windows-that-draws-gelliuss-windows).
+3. **Agree to the terms.** The installer shows Gellius's terms of use, which include Microsoft's licence for WebView2, the part of Windows that draws Gellius's windows.
+4. **Updating from an earlier Gellius?** Windows may ask for permission once. Choose **Yes** so Gellius can remove the Windows Firewall rules those versions added. A new install doesn't ask.
 5. **Add the Chrome extension** from the [Chrome Web Store](https://chromewebstore.google.com/detail/aebpbfkdpggpnigojbnhkcnemngjifia), the same one as on a Mac.
 
 On first launch Gellius downloads its on-device search files (about 865 MB, from Hugging Face). To see previews of iPhone (HEIC) photos, install Microsoft's free HEIF Image Extensions and HEVC Video Extensions. Updates arrive inside Gellius, like on a Mac.
@@ -66,7 +66,7 @@ hermes config set memory.provider gellius
 
 ## Privacy
 
-[PRIVACY.md](PRIVACY.md) lists every connection Gellius makes. In short: the one-time search-files download (on a Mac with Apple silicon, also the 438 MB answer checker that helps pick answers), an optional update check against this repository, a licence check with Polar only if you've entered a Gellius Pro key, and nothing else. On Windows, Windows' own Microsoft sign-in service also contacts Microsoft once when Gellius starts, which Gellius can't stop; PRIVACY.md explains it. Your library never leaves your computer.
+[PRIVACY.md](PRIVACY.md) lists every connection Gellius makes. In short: the one-time search-files download (on a Mac with Apple silicon, also the 438 MB answer checker that helps pick answers), an optional update check against this repository, a licence check with Polar only if you've entered a Gellius Pro key, and nothing else. On Windows, two parts of Windows also contact Microsoft, which Gellius can't stop: WebView2, which draws Gellius's windows, sends Microsoft diagnostic information about the PC, and the Microsoft sign-in service connects when Gellius starts. Gellius gives them nothing from your library; [PRIVACY.md](PRIVACY.md#on-windows-the-part-of-windows-that-draws-gelliuss-windows) explains it. Your library never leaves your computer.
 
 ## Feedback
 

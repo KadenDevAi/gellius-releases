@@ -11,8 +11,8 @@
 # It needs no password and changes nothing else on your Mac.
 set -euo pipefail
 
-VERSION="0.2.11"
-SHA256="d3ec189b2cf9fa251e09e6ec012250af2b83421de4bc4fbb00f495f759b4d8da"
+VERSION="0.2.12"
+SHA256="fb4746dae73e0583b9ac949690b9f8686389cfa8a47eb1f1175b1e69b4ed3443"
 URL="https://github.com/KadenDevAi/gellius-releases/releases/download/v${VERSION}/Gellius-${VERSION}.zip"
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
@@ -56,7 +56,7 @@ say "Done. Opening Gellius."
 [ -n "${CORTIVE_NO_OPEN:-}" ] || open "$DEST/Gellius.app"
 cat <<'EOF'
 
-First run: Gellius downloads its on-device search files (about 865 MB) and asks for
+First run: Gellius downloads its on-device search files (about 1.3 GB) and asks for
 Screen Recording, which it needs for screenshot captures. Your library stays on this Mac.
 
 Using Hermes Agent? Give it Gellius as its memory:
